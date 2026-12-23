@@ -47,7 +47,6 @@ textarea{min-height:110px;resize:vertical}
 .t{display:grid;grid-template-columns:30px 1fr 56px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--bd)}
 .t.stale{background:var(--bad2);margin:0 -8px;padding:6px 8px;border-radius:6px}
 .t .nm{cursor:pointer;font-weight:600}.t .sub{font-size:12px;color:var(--mut)}
-.timer{font-size:28px;font-weight:800;letter-spacing:1px}
 .toast{position:fixed;right:14px;bottom:14px;z-index:20;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:10px;font-weight:600;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none}
 .toast.on{opacity:1;transform:none}
 </style>
@@ -94,7 +93,6 @@ const TEMAS = Array.from({length:40},(_,i)=>String(i+1));
 const IDS = [...TEMAS,'en'];
 const STORAGE_KEY = 'estudio-pmm-v3';
 const DAYS_ALERT = 30;
-const BLOCK_SEC = 30 * 60;
 const MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const AB = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const p = n => String(n).padStart(2,'0');
@@ -105,11 +103,14 @@ const hh = t => {const h=t/2;return (h%1?h.toFixed(1):h)+' h'};
 const ds = d => Math.floor((new Date(today+'T12:00')-new Date(d+'T12:00'))/864e5);
 
 function groupOf(id){ return BOAM_GROUPS.find(g=>g.ids.includes(id)) || BOAM_GROUPS[0]; }
-function defaultBlocks(){ return Array.from({length:6},(_,i)=>({n:i+1,topic:'',min:0,secLeft:BLOCK_SEC,running:false,lastTick:null})); }
+function defaultBlocks(){ return Array.from({length:6},(_,i)=>({n:i+1,topic:'',min:0})); }
 
 function normalizeState(o){
   const mergedMonths = Object.assign({}, SEED.months, o.months || {});
   if(!mergedMonths['2027-03']?.goal) mergedMonths['2027-03'] = Object.assign({}, mergedMonths['2027-03'] || {}, {goal:14});
+  const blocks = Array.isArray(o.blocks) && o.blocks.length===6
+    ? o.blocks.map((b,i)=>({n:i+1,topic:b.topic||'',min:Math.max(0,Math.min(30,+b.min||0))}))
+    : defaultBlocks();
   const s = {
     slots: o.slots || {},
     months: mergedMonths,
@@ -118,7 +119,7 @@ function normalizeState(o){
     vueltas: o.vueltas || {},
     start: o.start || '2026-11-09',
     target: o.target || 10,
-    blocks: Array.isArray(o.blocks) && o.blocks.length===6 ? o.blocks : defaultBlocks(),
+    blocks,
     todayDate: o.todayDate || today,
     aiPrompt: o.aiPrompt || ''
   };
@@ -249,21 +250,17 @@ function hoyTab(st){
   h += '<div class="grid6">';
   S.blocks.forEach((b,idx)=>{
     const cls = b.topic && b.min>=30 ? 'ok' : (b.topic && b.min>0 ? 'part' : '');
-    const mm = p(Math.floor(b.secLeft/60)), ss = p(b.secLeft%60);
     h += `<div class="bcard ${cls}">
       <div class="row"><b>Bloque ${b.n}</b><span class="tag ${b.min>=30?'ok':'cur'}">${b.min}/30 min</span></div>
       <select data-b="${idx}" data-f="topic">
         <option value="">-- Tema --</option>
         ${IDS.map(id=>`<option value="${id}" ${b.topic===id?'selected':''}>${id==='en'?'EN · Inglés':id+' · '+esc(nm(id))}</option>`).join('')}
       </select>
-      <select data-b="${idx}" data-f="min">
-        ${Array.from({length:31},(_,m)=>`<option value="${m}" ${b.min===m?'selected':''}>${m} min${m===30?' (Completado)':''}</option>`).join('')}
-      </select>
-      <div class="row"><span class="timer">${mm}:${ss}</span>
-        <div class="row">
-          <button data-a="toggleTimer" data-i="${idx}">${b.running?'Pausa':'Start'}</button>
-          <button data-a="doneBlock" data-i="${idx}">30'</button>
-        </div>
+      <div class="row">
+        <select data-b="${idx}" data-f="min" style="flex:1">
+          ${Array.from({length:31},(_,m)=>`<option value="${m}" ${b.min===m?'selected':''}>${m} min${m===30?' (Completado)':''}</option>`).join('')}
+        </select>
+        <button data-a="doneBlock" data-i="${idx}">30'</button>
       </div>
     </div>`;
   });
@@ -331,23 +328,6 @@ function temasTab(st){
     }).join('')+'</div>';
 }
 
-setInterval(()=>{
-  let changed=false;
-  S.blocks.forEach(b=>{
-    if(b.running){
-      b.secLeft = Math.max(0, b.secLeft - 1);
-      b.min = Math.min(30, Math.floor((BLOCK_SEC - b.secLeft)/60));
-      changed = true;
-      if(b.secLeft === 0){
-        b.running = false; b.min = 30;
-        syncBlocksToJson();
-        toast(`Bloque ${b.n} completado y guardado en JSON`);
-      }
-    }
-  });
-  if(changed){ save(); if(tab==='hoy') render(); }
-},1000);
-
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]'); if(!b) return;
   const a=b.dataset.a, i=+b.dataset.i;
@@ -355,8 +335,7 @@ document.addEventListener('click',e=>{
   else if(a==='nav'){cur.setMonth(cur.getMonth()+ +b.dataset.d);render();}
   else if(a==='suggest')applyAutoSuggest();
   else if(a==='resetBlocks'){S.blocks=defaultBlocks();syncBlocksToJson();save();render();toast('Bloques reiniciados');}
-  else if(a==='toggleTimer'){const blk=S.blocks[i]; if(!blk.topic){toast('Elige primero un tema');return;} blk.running=!blk.running; save(); render();}
-  else if(a==='doneBlock'){const blk=S.blocks[i]; if(!blk.topic){toast('Elige primero un tema');return;} blk.running=false; blk.min=30; blk.secLeft=0; syncBlocksToJson(); save(); render(); toast(`Bloque ${blk.n} apuntado al JSON`);}
+  else if(a==='doneBlock'){const blk=S.blocks[i]; if(!blk.topic){toast('Elige primero un tema');return;} blk.min=30; syncBlocksToJson(); save(); render(); toast(`Bloque ${blk.n} apuntado al JSON`);}
   else if(a==='copyAi'){navigator.clipboard?.writeText(document.getElementById('aiSummary').value);toast('Resumen copiado');}
   else if(a==='sort'){byHours=!byHours;render();}
   else if(a==='ren'){const id=b.dataset.i,n=prompt('Nombre del tema '+id,nm(id));if(n!==null){if(n.trim())S.names[id]=n.trim();else delete S.names[id];save();render();}}
@@ -368,8 +347,8 @@ document.addEventListener('change',e=>{
   const t=e.target, mk=t.dataset.mk;
   if(t.dataset.b!==undefined){
     const blk=S.blocks[+t.dataset.b];
-    if(t.dataset.f==='topic'){blk.topic=t.value;if(!t.value){blk.min=0;blk.secLeft=BLOCK_SEC;blk.running=false;}}
-    if(t.dataset.f==='min'){blk.min=+t.value;blk.secLeft=Math.max(0,(30-+t.value)*60);if(blk.min>=30)blk.running=false;}
+    if(t.dataset.f==='topic'){blk.topic=t.value;if(!t.value)blk.min=0;}
+    if(t.dataset.f==='min'){blk.min=+t.value;}
     syncBlocksToJson(); save(); render();
   } else if(t.id==='exam'){S.exam=t.value;save();render();}
   else if(t.id==='obj'){(S.months[mk]=S.months[mk]||{}).obj=t.value;save();}
