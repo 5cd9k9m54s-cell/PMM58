@@ -40,7 +40,10 @@ textarea{min-height:110px;resize:vertical}
 .c{aspect-ratio:1;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);line-height:1.1}
 .c small{font-size:10px;color:var(--mut)}
 .c.l1{background:color-mix(in srgb,var(--ac) 20%,var(--card))}.c.l2{background:color-mix(in srgb,var(--ac) 40%,var(--card))}.c.l3{background:color-mix(in srgb,var(--ac) 60%,var(--card))}.c.l4{background:color-mix(in srgb,var(--ac) 80%,var(--card));color:#fff}.c.today{outline:2px solid var(--tx)}
-.wk{padding:8px 0;border-top:1px solid var(--bd)}.wk:first-of-type{border-top:0}
+.wk{padding:10px 0;border-top:1px solid var(--bd)}.wk:first-of-type{border-top:0}
+.wk-msg{margin-top:6px;font-size:13px;padding:6px 10px;border-radius:8px;background:var(--bg);color:var(--mut)}
+.wk-msg.ok{background:var(--ok2);color:var(--ok);font-weight:600}
+.wk-msg.no{background:var(--bad2);color:var(--bad)}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px}
 .tag.ok{background:var(--ok2);color:var(--ok)}.tag.no{background:var(--bad2);color:var(--bad)}.tag.cur{background:var(--ac2);color:var(--ac)}
 .t{display:grid;grid-template-columns:30px 1fr 56px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--bd)}
@@ -57,7 +60,28 @@ textarea{min-height:110px;resize:vertical}
 <div id="toast" class="toast"></div>
 <input type="file" id="file" accept=".json" hidden>
 <script>
-const SEED = {"slots":{"2026-11-09":["1","1","1","en"],"2026-11-10":["1"],"2026-11-12":["1","2"],"2026-11-13":["2","2","2","2","en"],"2026-11-14":["3","3","3","en"],"2026-11-15":["4","4","4","en"],"2026-11-16":["2","1","en"],"2026-11-17":["3","4","4","en"],"2026-11-18":["5","5","5","en","6"],"2026-11-19":["6","6","en"],"2026-11-20":["7","en"],"2026-11-21":["7","en"],"2026-11-22":["en"],"2026-11-23":["6","7","en"],"2026-11-24":["5","en"],"2026-11-25":["21","en"],"2026-11-26":["22","en"],"2026-11-27":["22","23","en"],"2026-11-28":["7","8","en","6"],"2026-11-29":["6","7","en","23"],"2026-11-30":["24","1","25","en"],"2026-12-01":["en","40"],"2026-12-02":["5","en"],"2026-12-03":["24","25","7"],"2026-12-04":["24","2","en"],"2026-12-05":["5","4","3"],"2026-12-06":["23","3","en"],"2026-12-07":["24","20","23","en","21"],"2026-12-08":["3","4","en","22"],"2026-12-09":["6","25","26"],"2026-12-10":["7","en","27"],"2026-12-11":["20","40"],"2026-12-12":["en","13"],"2026-12-13":["14"],"2026-12-14":["20","7","en","15"],"2026-12-15":["16","16","21"],"2026-12-16":["en","15"],"2026-12-17":["17","26","en","22"],"2026-12-18":["18","en","22"],"2026-12-19":["22","39","en"],"2026-12-20":["39"],"2026-12-21":["37","en","23","36"],"2026-12-22":["35","36","en","23"]},"months":{"2026-11":{"obj":"Empezar a coger costumbre de estudio"},"2026-12":{"obj":"Refrescar memoria","goal":10},"2027-01":{"obj":"Ir recuperando conocimiento","goal":12},"2027-02":{"obj":"Ir cogiendo nivel"},"2027-03":{"obj":"Recuperar mi nivel pasado"},"2027-04":{"obj":"Mantener nivel e ir aumentando conocimiento"},"2027-05":{"obj":"Mantener nivel y constancia"},"2027-06":{"obj":"Seguir constante, mantener el nivel, queda poco"},"2027-07":{"obj":"Mantener y reforzar fallos"},"2027-08":{"obj":"Constancia"},"2027-09":{"obj":"Recta final"}},"exam":"","names":{"1":"Tema 1"},"vueltas":{"1":0,"2":0,"3":0,"4":0,"5":0,"6":0},"start":"2026-11-09","target":10,"days":{"2026-11-09":4,"2026-11-10":1,"2026-11-12":2,"2026-11-13":5,"2026-11-14":4,"2026-11-15":4,"2026-11-16":3,"2026-11-17":4,"2026-11-18":5,"2026-11-19":3,"2026-11-20":2,"2026-11-21":2,"2026-11-22":1,"2026-11-23":3,"2026-11-24":2,"2026-11-25":2,"2026-11-26":2,"2026-11-27":3,"2026-11-28":4,"2026-11-29":4,"2026-11-30":4,"2026-12-01":2,"2026-12-02":2,"2026-12-03":3,"2026-12-04":3,"2026-12-05":3,"2026-12-06":3,"2026-12-07":5,"2026-12-08":4,"2026-12-09":3,"2026-12-10":3,"2026-12-11":2,"2026-12-12":2,"2026-12-13":1,"2026-12-14":4,"2026-12-15":3,"2026-12-16":2,"2026-12-17":4,"2026-12-18":3,"2026-12-19":3,"2026-12-20":1,"2026-12-21":4,"2026-12-22":4}};
+const SEED = {"slots":{"2026-11-09":["1","1","1","en"],"2026-11-10":["1"],"2026-11-12":["1","2"],"2026-11-13":["2","2","2","2","en"],"2026-11-14":["3","3","3","en"],"2026-11-15":["4","4","4","en"],"2026-11-16":["2","1","en"],"2026-11-17":["3","4","4","en"],"2026-11-18":["5","5","5","en","6"],"2026-11-19":["6","6","en"],"2026-11-20":["7","en"],"2026-11-21":["7","en"],"2026-11-22":["en"],"2026-11-23":["6","7","en"],"2026-11-24":["5","en"],"2026-11-25":["21","en"],"2026-11-26":["22","en"],"2026-11-27":["22","23","en"],"2026-11-28":["7","8","en","6"],"2026-11-29":["6","7","en","23"],"2026-11-30":["24","1","25","en"],"2026-12-01":["en","40"],"2026-12-02":["5","en"],"2026-12-03":["24","25","7"],"2026-12-04":["24","2","en"],"2026-12-05":["5","4","3"],"2026-12-06":["23","3","en"],"2026-12-07":["24","20","23","en","21"],"2026-12-08":["3","4","en","22"],"2026-12-09":["6","25","26"],"2026-12-10":["7","en","27"],"2026-12-11":["20","40"],"2026-12-12":["en","13"],"2026-12-13":["14"],"2026-12-14":["20","7","en","15"],"2026-12-15":["16","16","21"],"2026-12-16":["en","15"],"2026-12-17":["17","26","en","22"],"2026-12-18":["18","en","22"],"2026-12-19":["22","39","en"],"2026-12-20":["39"],"2026-12-21":["37","en","23","36"],"2026-12-22":["35","36","en","23"]},"months":{"2026-11":{"obj":"Empezar a coger costumbre de estudio"},"2026-12":{"obj":"Refrescar memoria","goal":10},"2027-01":{"obj":"Ir recuperando conocimiento","goal":12},"2027-02":{"obj":"Ir cogiendo nivel"},"2027-03":{"obj":"Recuperar mi nivel pasado","goal":14},"2027-04":{"obj":"Mantener nivel e ir aumentando conocimiento"},"2027-05":{"obj":"Mantener nivel y constancia"},"2027-06":{"obj":"Seguir constante, mantener el nivel, queda poco"},"2027-07":{"obj":"Mantener y reforzar fallos"},"2027-08":{"obj":"Constancia"},"2027-09":{"obj":"Recta final"}},"exam":"","names":{"1":"Tema 1"},"vueltas":{"1":0,"2":0,"3":0,"4":0,"5":0,"6":0},"start":"2026-11-09","target":10,"days":{"2026-11-09":4,"2026-11-10":1,"2026-11-12":2,"2026-11-13":5,"2026-11-14":4,"2026-11-15":4,"2026-11-16":3,"2026-11-17":4,"2026-11-18":5,"2026-11-19":3,"2026-11-20":2,"2026-11-21":2,"2026-11-22":1,"2026-11-23":3,"2026-11-24":2,"2026-11-25":2,"2026-11-26":2,"2026-11-27":3,"2026-11-28":4,"2026-11-29":4,"2026-11-30":4,"2026-12-01":2,"2026-12-02":2,"2026-12-03":3,"2026-12-04":3,"2026-12-05":3,"2026-12-06":3,"2026-12-07":5,"2026-12-08":4,"2026-12-09":3,"2026-12-10":3,"2026-12-11":2,"2026-12-12":2,"2026-12-13":1,"2026-12-14":4,"2026-12-15":3,"2026-12-16":2,"2026-12-17":4,"2026-12-18":3,"2026-12-19":3,"2026-12-20":1,"2026-12-21":4,"2026-12-22":4}};
+
+const WK_MSGS_OK = [
+  "Semana cerrada y cupo dentro. Así es como se gana una plaza en Madrid.",
+  "Otro ladrillo colocado en el muro. Cero excusas, pura constancia.",
+  "Cumpliste lo pactado contigo mismo. Eso vale más que un buen día suelto.",
+  "La disciplina de esta semana ya está en el bolsillo. Siguiente objetivo.",
+  "Cuando no apetece y aun así cumples, ahí es donde adelantas a medio opositor.",
+  "Ritmo de opositor serio. Mantén la cabeza fría y la vista en el BOE/BOAM.",
+  "Semana rematada. Cada bloque de 30 minutos suma para el día del examen.",
+  "No es magia, es repetición. Excelente cierre de semana.",
+  "Cupo tachado. Tu yo de septiembre te va a dar las gracias.",
+  "Constancia quirúrgica: cerraste la semana por encima del listón."
+];
+
+const WK_MSGS_NO = [
+  "Semana cerrada por debajo del cupo. No se llora: se ajusta el lunes y se recupera.",
+  "Te faltó un empujón esta semana. Mira qué bloque se quedó corto y atácalo pronto.",
+  "Un tropiezo no tira la oposición; lo que importa es volver a entrar en ritmo.",
+  "Semana floja en horas, pero sigues en el partido. Reagrupa y suma el primer bloque.",
+  "Hoy toca autocrítica rápida, cero culpa y volver a sumar desde el primer hueco."
+];
 
 const BOAM_GROUPS = [
   {id:'const', name:'Constitucional y Admin.', ids:['1','2','3','4','5','6','7']},
@@ -98,9 +122,11 @@ function toggleTheme(){
 }
 
 function normalizeState(o){
+  const mergedMonths = Object.assign({}, SEED.months, o.months || {});
+  if(!mergedMonths['2027-03']?.goal) mergedMonths['2027-03'] = Object.assign({}, mergedMonths['2027-03'] || {}, {goal:14});
   const s = {
     slots: o.slots || {},
-    months: o.months || SEED.months,
+    months: mergedMonths,
     exam: o.exam || '',
     names: Object.assign({1:'Tema 1'}, o.names || {}),
     vueltas: o.vueltas || {},
@@ -137,12 +163,11 @@ function stats(){
 
 function syncBlocksToJson(){
   const completedTopics = S.blocks.filter(b => b.topic && b.min >= 30).map(b => b.topic);
-  const existing = (S.slots[today] || []).filter(x => !x.startsWith?.('__'));
   const hasAny = S.blocks.some(b => b.topic || b.min > 0);
   if(hasAny){
     if(completedTopics.length) S.slots[today] = completedTopics;
     else delete S.slots[today];
-  } else if(!existing.length){
+  } else {
     delete S.slots[today];
   }
 }
@@ -196,13 +221,22 @@ function goalFor(mk){ let g=10; for(const k of Object.keys(S.months).sort()){if(
 const mon = d => { const x=new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate()-(x.getDay()+6)%7); return x; };
 function weeks(){
   const out=[], cm=mon(new Date()); let m=mon(S.start+'T12:00');
+  let idx=0;
   while(m<=cm){
     let t=0; for(let i=0;i<7;i++){const x=new Date(m);x.setDate(m.getDate()+i);t+=(S.slots[ymd(x)]||[]).length;}
     const mid=new Date(m); mid.setDate(m.getDate()+3);
-    out.push({m:new Date(m),t,g:goalFor(ymd(mid).slice(0,7)),cur:ymd(m)===ymd(cm)});
-    m.setDate(m.getDate()+7);
+    out.push({idx, m:new Date(m),t,g:goalFor(ymd(mid).slice(0,7)),cur:ymd(m)===ymd(cm)});
+    m.setDate(m.getDate()+7); idx++;
   }
   return out;
+}
+
+function weekMessage(w, ok, prevOkIdx){
+  if(w.cur) return "Semana en curso: el mensaje de cierre se desbloquea cuando termine el domingo.";
+  const pool = ok ? WK_MSGS_OK : WK_MSGS_NO;
+  let pick = (w.idx * 3 + (ok ? 1 : 2)) % pool.length;
+  if(prevOkIdx !== null && pick === prevOkIdx) pick = (pick + 1) % pool.length;
+  return pool[pick];
 }
 
 function render(){
@@ -287,15 +321,21 @@ function calTab(){
   for(let d=1;d<=n;d++){const k=mk+'-'+p(d),t=(S.slots[k]||[]).length;mt+=t;
     cells+=`<div class="c l${Math.ceil(Math.min(t,8)/2)} ${k===today?'today':''}">${d}<small>${t?t/2+'h':''}</small></div>`;}
   return `<div class="card"><div class="row"><button data-a="nav" data-d="-1">‹</button><b>${MES[m]} ${y}</b><button data-a="nav" data-d="1">›</button></div>
-  <div class="mut">Total mes: ${hh(mt)} · Obj: ${esc(mo.obj||'')}</div><div class="cal">${'LMXJVSD'.split('').map(x=>`<i>${x}</i>`).join('')}${cells}</div></div>`;
+  <div class="mut" style="margin-top:8px">Objetivo del mes</div><input id="obj" data-mk="${mk}" value="${esc(mo.obj||'')}" placeholder="Objetivo para este mes">
+  <div class="row" style="margin-top:8px"><span class="mut">Horas por semana (efectivo: ${goalFor(mk)} h)</span><input id="goal" data-mk="${mk}" type="number" min="1" max="60" value="${goalFor(mk)}" style="width:88px"></div>
+  <div class="mut">Total mes: ${hh(mt)}</div><div class="cal">${'LMXJVSD'.split('').map(x=>`<i>${x}</i>`).join('')}${cells}</div></div>`;
 }
 
 function semTab(W){
-  const ok=w=>w.t>=w.g*2,done=W.filter(ok).length;
-  return `<div class="card"><h2>Semanas (${done}/${W.length} cumplidas)</h2>`+W.slice().reverse().map(w=>{
-    const e=new Date(w.m);e.setDate(w.m.getDate()+6);
-    return `<div class="wk"><div class="row"><b>${w.m.getDate()} ${AB[w.m.getMonth()]} – ${e.getDate()} ${AB[e.getMonth()]}</b><span class="tag ${ok(w)?'ok':w.cur?'cur':'no'}">${hh(w.t)} / ${w.g}h</span></div></div>`;
-  }).join('')+'</div>';
+  const ok=w=>w.t>=w.g*2,closed=W.filter(w=>!w.cur),done=closed.filter(ok).length;
+  let lastOkPick=null, lastNoPick=null;
+  const rows=W.map(w=>{
+    const c=ok(w), e=new Date(w.m); e.setDate(w.m.getDate()+6);
+    const msg=weekMessage(w,c,w.cur?null:(c?lastOkPick:lastNoPick));
+    if(!w.cur){ if(c) lastOkPick=(w.idx*3+1)%WK_MSGS_OK.length; else lastNoPick=(w.idx*3+2)%WK_MSGS_NO.length; }
+    return `<div class="wk"><div class="row"><b>${w.m.getDate()} ${AB[w.m.getMonth()]} – ${e.getDate()} ${AB[e.getMonth()]}</b><span class="tag ${w.cur?'cur':c?'ok':'no'}">${hh(w.t)} / ${w.g}h · ${w.cur?'en curso':c?'cumplida':'no llegaste'}</span></div><div class="wk-msg ${w.cur?'':c?'ok':'no'}">${esc(msg)}</div></div>`;
+  }).reverse().join('');
+  return `<div class="card"><h2>Semanas cerradas (${done}/${closed.length} cumplidas)</h2>${rows}</div>`;
 }
 
 function temasTab(st){
@@ -342,13 +382,15 @@ document.addEventListener('click',e=>{
 });
 
 document.addEventListener('change',e=>{
-  const t=e.target;
+  const t=e.target, mk=t.dataset.mk;
   if(t.dataset.b!==undefined){
     const blk=S.blocks[+t.dataset.b];
     if(t.dataset.f==='topic'){blk.topic=t.value;if(!t.value){blk.min=0;blk.secLeft=BLOCK_SEC;blk.running=false;}}
     if(t.dataset.f==='min'){blk.min=+t.value;blk.secLeft=Math.max(0,(30-+t.value)*60);if(blk.min>=30)blk.running=false;}
     syncBlocksToJson(); save(); render();
   } else if(t.id==='exam'){S.exam=t.value;save();render();}
+  else if(t.id==='obj'){(S.months[mk]=S.months[mk]||{}).obj=t.value;save();}
+  else if(t.id==='goal'){(S.months[mk]=S.months[mk]||{}).goal=Math.max(1,+t.value||10);save();render();}
 });
 
 document.getElementById('file').onchange=e=>{
